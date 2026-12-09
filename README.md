@@ -1,5 +1,7 @@
 # webauthn.io
 
+[![CodSpeed](https://img.shields.io/endpoint?url=https://codspeed.io/badge.json)](https://app.codspeed.io/Jutt6444/webauthn.io?utm_source=badge)
+
 Duo's introduction to the wonderful world of WebAuthn. Powered by [py_webauthn](https://github.com/duo-labs/py_webauthn).
 
 ## Prerequisites
@@ -63,6 +65,16 @@ Run the following command to test everything in the `homepage.tests` module:
 ```sh
 ./run-tests.sh
 ```
+
+## Benchmarks
+
+The `benchmarks/` directory measures the registration and authentication ceremonies (options generation and response verification for ES256 and ML-DSA-44 credentials) and credential lookups. Redis is replaced by an in-memory store, so neither Docker nor Redis is needed. Run them with:
+
+```sh
+uv run pytest benchmarks/ --codspeed
+```
+
+[CodSpeed](https://codspeed.io) runs them on every pull request and on pushes to `master` (see `.github/workflows/codspeed.yml`) and reports performance changes on the pull request.
 
 ## A Note about WebAuthn Privacy Considerations
 
