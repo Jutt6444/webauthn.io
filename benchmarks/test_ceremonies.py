@@ -105,11 +105,15 @@ def test_verify_registration_response(benchmark, in_memory_redis, algorithm):
     def setup(**kwargs):
         in_memory_redis.store(key=USERNAME, value=stored_options)
 
+    kwargs = {"username": USERNAME, "response": reg_response}
+    # The first verification pays one-time costs, such as loading crypto backends
+    setup()
+    service.verify_registration_response(**kwargs)
+
     verification, _ = benchmark.pedantic(
         service.verify_registration_response,
-        kwargs={"username": USERNAME, "response": reg_response},
+        kwargs=kwargs,
         setup=setup,
-        rounds=10,
     )
     assert bytes_to_base64url(verification.credential_id) == reg_response["id"]
 
@@ -156,15 +160,19 @@ def test_verify_authentication_response(benchmark, in_memory_redis, algorithm):
     def setup(**kwargs):
         in_memory_redis.store(key=CACHE_KEY, value=stored_options)
 
+    kwargs = {
+        "cache_key": CACHE_KEY,
+        "existing_credential": credential,
+        "response": auth_response,
+    }
+    # The first verification pays one-time costs, such as loading crypto backends
+    setup()
+    service.verify_authentication_response(**kwargs)
+
     result = benchmark.pedantic(
         service.verify_authentication_response,
-        kwargs={
-            "cache_key": CACHE_KEY,
-            "existing_credential": credential,
-            "response": auth_response,
-        },
+        kwargs=kwargs,
         setup=setup,
-        rounds=10,
     )
     assert result.username == USERNAME
 
